@@ -1,152 +1,386 @@
 
+    const usuario = JSON.parse(
+        localStorage.getItem(
+            "usuarioLogado"
+        )
+    );
+
+    if (!usuario) {
+
+        window.location.href =
+            "Login.html";
+
+        return null;
+    }
+
+    return usuario;
+}
 
 const usuario = verificarLogin();
 
-const formulario = document.getElementById("formLembrete");
-const campoData = document.getElementById("dataLembrete");
-const campoTitulo = document.getElementById("tituloLembrete");
-const campoHora = document.getElementById("horaLembrete");
-const listaLembretes = document.getElementById("listaLembretes");
+const formulario =
+    document.getElementById(
+        "formLembrete"
+    );
 
+const campoData =
+    document.getElementById(
+        "dataLembrete"
+    );
 
-if (!formulario || !campoData || !campoTitulo ||
-    !campoHora || !listaLembretes) {
+const campoTitulo =
+    document.getElementById(
+        "tituloLembrete"
+    );
 
-    console.error("Erro: algum elemento da agenda não foi encontrado.");
+const campoHora =
+    document.getElementById(
+        "horaLembrete"
+    );
 
-} else {
+const listaLembretes =
+    document.getElementById(
+        "listaLembretes"
+    );
 
-    let lembretes = JSON.parse(
-        localStorage.getItem("lembretes")
-    ) || [];
+const listaProximosAgendamentos =
+    document.getElementById(
+        "listaProximosAgendamentos"
+    );
 
+let lembretes = JSON.parse(
+    localStorage.getItem(
+        "lembretes"
+    )
+) || [];
 
-    function mostrarLembretes() {
+function salvarLembretes() {
 
-        listaLembretes.innerHTML = "";
+    localStorage.setItem(
+        "lembretes",
+        JSON.stringify(
+            lembretes
+        )
+    );
+}
 
-        if (lembretes.length === 0) {
+function mostrarLembretes() {
 
-            listaLembretes.innerHTML = `
-                <p class="mensagem-vazia">
-                    Você ainda não tem lembretes cadastrados.
+    listaLembretes.innerHTML = "";
+
+    if (lembretes.length === 0) {
+
+        listaLembretes.innerHTML = `
+            <p class="mensagem-vazia">
+                Você ainda não tem lembretes cadastrados.
+            </p>
+        `;
+
+        return;
+    }
+
+    lembretes.forEach(
+        function (lembrete, indice) {
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+            item.className =
+                "lembrete-item";
+
+            item.innerHTML = `
+                <h3>${lembrete.titulo}</h3>
+
+                <p>
+                    <strong>Data:</strong>
+                    ${lembrete.data
+                        .split("-")
+                        .reverse()
+                        .join("/")}
+                </p>
+
+                <p>
+                    <strong>Horário:</strong>
+                    ${lembrete.hora}
                 </p>
             `;
 
-            return;
-        }
+            const botaoExcluir =
+                document.createElement(
+                    "button"
+                );
 
+            botaoExcluir.className =
+                "btn btn-outline-danger";
 
-        lembretes.sort(function(a, b) {
+            botaoExcluir.textContent =
+                "Excluir";
 
-            return (a.data + a.hora).localeCompare(
-                b.data + b.hora
+            botaoExcluir.addEventListener(
+                "click",
+                function () {
+
+                    excluirLembrete(
+                        indice
+                    );
+
+                }
             );
 
-        });
+            item.appendChild(
+                botaoExcluir
+            );
 
-        lembretes.forEach(function(lembrete, indice) {
+            listaLembretes.appendChild(
+                item
+            );
+        }
+    );
+}
 
-            const item = document.createElement("div");
+function mostrarAgendamentos() {
 
-            item.className = "lembrete-item";
+    const agendamentos = JSON.parse(
+        localStorage.getItem(
+            "agendamentos"
+        )
+    ) || [];
 
-            const titulo = document.createElement("h3");
-            titulo.textContent = lembrete.titulo;
+    const usuarios = JSON.parse(
+        localStorage.getItem(
+            "usuarios"
+        )
+    ) || [];
 
-            const data = document.createElement("p");
-            data.innerHTML = "<strong>Data:</strong> " +
-                lembrete.data.split("-").reverse().join("/");
+    listaProximosAgendamentos.innerHTML =
+        "";
 
-            const hora = document.createElement("p");
-            hora.innerHTML = "<strong>Horário:</strong> " +
-                lembrete.hora;
-
-            const botaoExcluir = document.createElement("button");
-
-            botaoExcluir.className = "btn btn-outline-danger";
-            botaoExcluir.textContent = "Excluir";
-
-            botaoExcluir.addEventListener("click", function() {
-                excluirLembrete(indice);
-            });
-
-            item.appendChild(titulo);
-            item.appendChild(data);
-            item.appendChild(hora);
-            item.appendChild(botaoExcluir);
-
-            listaLembretes.appendChild(item);
-
-        });
-
-    }
-
-    
-    function salvarLembretes() {
-
-        localStorage.setItem(
-            "lembretes",
-            JSON.stringify(lembretes)
+    const meusAgendamentos =
+        agendamentos.filter(
+            agendamento =>
+                agendamento.usuarioId ===
+                usuario.id
         );
 
+    if (
+        meusAgendamentos.length === 0
+    ) {
+
+        listaProximosAgendamentos.innerHTML = `
+            <p class="mensagem-vazia">
+                Nenhum agendamento encontrado.
+            </p>
+        `;
+
+        return;
     }
 
-   
-    formulario.addEventListener("submit", function(event) {
+    meusAgendamentos.sort(
+        function (a, b) {
 
-        event.preventDefault();
-
-        const novoLembrete = {
-
-            titulo: campoTitulo.value.trim(),
-            data: campoData.value,
-            hora: campoHora.value
-
-        };
-
-        if (!novoLembrete.titulo ||
-            !novoLembrete.data ||
-            !novoLembrete.hora) {
-
-            alert("Preencha todos os campos!");
-            return;
+            return (
+                a.data +
+                a.horario
+            ).localeCompare(
+                b.data +
+                b.horario
+            );
 
         }
+    );
 
-        lembretes.push(novoLembrete);
+    meusAgendamentos.forEach(
+        function (
+            agendamento
+        ) {
+
+            const hemocentro =
+                usuarios.find(
+                    usuario =>
+                        usuario.id ===
+                        agendamento.hemocentroId
+                );
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+            item.className =
+                "lembrete-item";
+
+            let statusTexto =
+                "";
+
+            if (
+                agendamento.status ===
+                "pendente"
+            ) {
+
+                statusTexto =
+                    "⏳ Pendente";
+
+            }
+
+            else if (
+                agendamento.status ===
+                "confirmado"
+            ) {
+
+                statusTexto =
+                    "✅ Confirmado";
+
+            }
+
+            else if (
+                agendamento.status ===
+                "recusado"
+            ) {
+
+                statusTexto =
+                    "❌ Recusado";
+
+            }
+
+            item.innerHTML = `
+            
+                <h3>
+                    Doação de Sangue
+                </h3>
+
+                <p>
+                    <strong>Data:</strong>
+                    ${agendamento.data
+                        .split("-")
+                        .reverse()
+                        .join("/")}
+                </p>
+
+                <p>
+                    <strong>Horário:</strong>
+                    ${agendamento.horario}
+                </p>
+
+                <p>
+                    <strong>Hemocentro:</strong>
+                    ${hemocentro
+                        ? hemocentro.nomeInstituicao
+                        : "Não encontrado"}
+                </p>
+
+                <p>
+                    <strong>Tipo Sanguíneo:</strong>
+                    ${agendamento.sangue}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    ${statusTexto}
+                </p>
+
+            `;
+
+                     const botaoExcluir =
+                document.createElement(
+                    "button"
+                );
+
+            botaoExcluir.className =
+                "btn btn-outline-danger";
+
+            botaoExcluir.textContent =
+                "Cancelar Agendamento";
+
+            botaoExcluir.addEventListener(
+                "click",
+                function () {
+
+                    excluirAgendamento(
+                        agendamento.id
+                    );
+
+                }
+            );
+
+            item.appendChild(
+                botaoExcluir
+            );
+
+            listaProximosAgendamentos
+                .appendChild(
+                    item
+                );
+
+        }
+    );
+}
+
+function excluirLembrete(
+    indice
+) {
+
+    const confirmar = confirm(
+        "Deseja realmente excluir este lembrete?"
+    );
+
+    if (confirmar) {
+
+        lembretes.splice(
+            indice,
+            1
+        );
 
         salvarLembretes();
 
         mostrarLembretes();
 
-        formulario.reset();
-
-        alert("Lembrete adicionado com sucesso!");
-
-    });
-
-   
-    function excluirLembrete(indice) {
-
-        const confirmar = confirm(
-            "Deseja realmente excluir este lembrete?"
+        alert(
+            "Lembrete excluído!"
         );
+    }
+}
 
-        if (confirmar) {
+function excluirAgendamento(
+    idAgendamento
+) {
 
-            lembretes.splice(indice, 1);
+    const confirmar = confirm(
+        "Deseja realmente cancelar este agendamento?"
+    );
 
-            salvarLembretes();
-
-            mostrarLembretes();
-
-            alert("Lembrete excluído!");
-
-        }
-
+    if (!confirmar) {
+        return;
     }
 
-    mostrarLembretes();
+    let agendamentos = JSON.parse(
+        localStorage.getItem(
+            "agendamentos"
+        )
+    ) || [];
 
+    agendamentos =
+        agendamentos.filter(
+            agendamento =>
+                agendamento.id !==
+                idAgendamento
+        );
+
+    localStorage.setItem(
+        "agendamentos",
+        JSON.stringify(
+            agendamentos
+        )
+    );
+
+    mostrarAgendamentos();
+
+    alert(
+        "Agendamento cancelado!"
+    );
 }
+
+mostrarLembretes();
+mostrarAgendamentos();
+
