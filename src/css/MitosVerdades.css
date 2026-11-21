@@ -1,0 +1,18 @@
+.comeco {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.bem-vindo {
+    color: #1F2C4D;
+    font-family: 'Poppins' , sans-serif;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.descricao {
+    color: #555;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
