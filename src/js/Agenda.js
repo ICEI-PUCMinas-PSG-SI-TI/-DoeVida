@@ -1,4 +1,4 @@
-
+function verificarLogin() {
     const usuario = JSON.parse(
         localStorage.getItem(
             "usuarioLogado"

@@ -1,11 +1,10 @@
 function verificarLogin() {
 
-    const usuario =
-        JSON.parse(
-            localStorage.getItem(
-                "usuarioLogado"
-            )
-        );
+    const usuario = JSON.parse(
+        localStorage.getItem(
+            "usuarioLogado"
+        )
+    );
 
     if (!usuario) {
 
