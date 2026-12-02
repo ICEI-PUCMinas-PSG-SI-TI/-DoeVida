@@ -56,7 +56,7 @@ function configurarMenuUsuario() {
 
             <li class="nav-item">
                 <a class="nav-link"
-                    href="/src/pages/AgendamentosConfirmados.html">
+                    href="/src/pages/AgendamentosHemocentro.html">
 
                     <i class="fa-solid fa-calendar-days me-2"></i>
                     Agendamentos
